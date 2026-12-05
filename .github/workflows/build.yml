@@ -8,17 +8,23 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: unzip -q Widget17-fixed.zip
+      - name: Giai nen va tim du an
+        run: |
+          ls -la
+          unzip -oq "$(ls *.zip | head -1)"
+          G=$(find . -name gradlew -not -path './.git/*' | head -1)
+          echo "PROJ=$(dirname "$G")" >> $GITHUB_ENV
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "17"
       - uses: gradle/actions/setup-gradle@v4
-        with:
-          build-root-directory: Widget17
-      - run: chmod +x gradlew && ./gradlew assembleDebug --no-daemon
-        working-directory: Widget17
+      - name: Build
+        run: |
+          cd "$PROJ"
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
       - uses: actions/upload-artifact@v4
         with:
           name: Widget17-debug-apk
-          path: Widget17/app/build/outputs/apk/debug/app-debug.apk
+          path: ${{ env.PROJ }}/app/build/outputs/apk/debug/app-debug.apk
