@@ -1,0 +1,24 @@
+name: Build APK
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: unzip -q Widget17-fixed.zip
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          build-root-directory: Widget17
+      - run: chmod +x gradlew && ./gradlew assembleDebug --no-daemon
+        working-directory: Widget17
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Widget17-debug-apk
+          path: Widget17/app/build/outputs/apk/debug/app-debug.apk
